@@ -119,10 +119,10 @@ else if (swapMode == 2) // Blue Screen -> Swap B and G
 }
 
 float4 Key_color3 = Key_color2;
-float4 PrekeyFG =  {1.0,1.0,1.0,1.0};
-float4 Garbage_color = {1.0, 1.0, 1.0, 1.0};
-float4 Inside_color = {1.0, 1.0, 1.0, 1.0};
-float4 ShadowMatte_color = {1.0, 1.0, 1.0, 1.0};
+float4 PrekeyFG = float4(1.0,1.0,1.0,1.0);
+float4 Garbage_color = float4(1.0, 1.0, 1.0, 1.0);
+float4 Inside_color = float4(1.0, 1.0, 1.0, 1.0);
+float4 ShadowMatte_color = float4(1.0, 1.0, 1.0, 1.0);
 float Prekey_despill2 = (1000 + Prekey_despill) * 0.00005;
 float Prekey_saturate2 = (1000 + Prekey_saturate) * 0.0003;
 float Matte_white2 = (1000 + Matte_white) * 0.001;
@@ -138,9 +138,9 @@ float Spill_balance2 = (1000 + Spill_balance) * 0.0005;
 float Spill_unpremultiply2 = (1000 + Spill_unpremultiply) * 0.001;
 float Spill_unpremultiply3 = 0.0;
 float Premultiply2 = (1000 + Premultiply) * 0.001;
-float4 color = {1.0,1.0,1.0,1.0};
-float4 white = {1.0,1.0,1.0,1.0};
-float4 black = {0.0,0.0,0.0,1.0};
+float4 color = float4(1.0,1.0,1.0,1.0);
+float4 white = float4(1.0,1.0,1.0,1.0);
+float4 black = float4(0.0,0.0,0.0,1.0);
 float dx = 1.0 / uv_size.x;
 float dy = 1.0 / uv_size.y;
 

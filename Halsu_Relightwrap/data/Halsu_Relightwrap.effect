@@ -223,16 +223,15 @@ uniform int View <
 // Helper to find nearest opaque pixel (based on eroded alpha)
 float4 findNearestOpaquePixel(float2 startUV, int searchRadius, int erosionDist, float2 pixelSize)
 {
-    float2 directions[8] = {
-        float2(1.0, 0.0),   // right
-        float2(-1.0, 0.0),  // left
-        float2(0.0, 1.0),   // down
-        float2(0.0, -1.0),  // up
-        float2(0.7071, 0.7071),   // down-right
-        float2(-0.7071, 0.7071),  // down-left
-        float2(0.7071, -0.7071),  // up-right
-        float2(-0.7071, -0.7071)  // up-left
-    };
+    float2 directions[8];
+    directions[0] = float2(1.0, 0.0);
+    directions[1] = float2(-1.0, 0.0);
+    directions[2] = float2(0.0, 1.0);
+    directions[3] = float2(0.0, -1.0);
+    directions[4] = float2(0.7071, 0.7071);
+    directions[5] = float2(-0.7071, 0.7071);
+    directions[6] = float2(0.7071, -0.7071);
+    directions[7] = float2(-0.7071, -0.7071);
     
     // Sample start pixel
     float4 bestPixel = image.Sample(textureSampler, startUV);
@@ -241,10 +240,8 @@ float4 findNearestOpaquePixel(float2 startUV, int searchRadius, int erosionDist,
     // Safety break
     if (searchRadius > MAX_DEFRINGE_SEARCH) searchRadius = MAX_DEFRINGE_SEARCH;
     
-    [loop]
     for (int dir = 0; dir < 8; dir++) {
         float2 direction = directions[dir];
-        [loop]
         for (int i = 1; i <= MAX_DEFRINGE_SEARCH; i++) {
             if (i > searchRadius) break;
             
@@ -275,24 +272,21 @@ float getErodedAlpha(float2 startUV, int erosionRadius, float2 pixelSize)
     float minAlpha = image.Sample(textureSampler, startUV).a;
     
     // Same 8 directions as findNearestOpaquePixel
-    float2 directions[8] = {
-        float2(1.0, 0.0),   // right
-        float2(-1.0, 0.0),  // left
-        float2(0.0, 1.0),   // down
-        float2(0.0, -1.0),  // up
-        float2(0.7071, 0.7071),   // down-right
-        float2(-0.7071, 0.7071),  // down-left
-        float2(0.7071, -0.7071),  // up-right
-        float2(-0.7071, -0.7071)  // up-left
-    };
+    float2 directions[8];
+    directions[0] = float2(1.0, 0.0);
+    directions[1] = float2(-1.0, 0.0);
+    directions[2] = float2(0.0, 1.0);
+    directions[3] = float2(0.0, -1.0);
+    directions[4] = float2(0.7071, 0.7071);
+    directions[5] = float2(-0.7071, 0.7071);
+    directions[6] = float2(0.7071, -0.7071);
+    directions[7] = float2(-0.7071, -0.7071);
     
     // Safety break
     if (erosionRadius > MAX_DEFRINGE_SEARCH) erosionRadius = MAX_DEFRINGE_SEARCH;
     
     // Check along each ray up to erosionRadius
-    [loop]
     for (int dir = 0; dir < 8; dir++) {
-        [loop]
         for (int i = 1; i <= MAX_DEFRINGE_SEARCH; i++) {
             if (i > erosionRadius) break;
             
@@ -399,7 +393,6 @@ float4 mainImage(VertData v_in) : TARGET
         int samples = int(48.0 * qual);
         if (samples < 8) samples = 8;
         
-        [loop]
         for(int i = 0; i < 2048; i++) // Uncapped from 24
         {
             if (i >= samples) break;
@@ -440,7 +433,6 @@ float4 mainImage(VertData v_in) : TARGET
         float angleRad = radians(Dir_Angle - 90.0);
         float2 d = float2(cos(angleRad), sin(angleRad));
         
-        [loop]
         for (int i = 1; i <= 100; i++) // Uncapped from 5
         {
             if (i > iters) break;
@@ -504,7 +496,6 @@ float4 mainImage(VertData v_in) : TARGET
         int y_idx = 0;
         
         // Replicating the weird PBK loop structure but uncapped
-        [loop]
         for (int x = 0; x < 2048; x++) // Update hard loop max
         {
             if (x >= limit) break;

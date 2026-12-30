@@ -32,6 +32,9 @@ uniform int Vignette_falloff = 50;
 uniform int Vignette_blend_mode = 1;
 uniform float4 Vignette_color = {0.0, 0.0, 0.0, 1.0};
 
+float3 pow_s3(float3 v, float e) { return pow(v, float3(e, e, e)); }
+float4 pow_s4(float4 v, float e) { return pow(v, float4(e, e, e, e)); }
+
 float4 mainImage(VertData v_in) : TARGET
 {
     float4 result;
@@ -45,7 +48,7 @@ float4 mainImage(VertData v_in) : TARGET
         float2 center = float2(0.5, 0.5);
         
         // Convert Radius (0-100) to scale factors
-        float caAmount = (float)Radius / 1000.0; // 0-100 -> 0.0-0.1
+        float caAmount = float(Radius) / 1000.0; // 0-100 -> 0.0-0.1
         
         // Configure scales based on mode
         float redScaleMax, greenScaleMax, blueScaleMax;
@@ -101,8 +104,8 @@ float4 mainImage(VertData v_in) : TARGET
             float4 greenAccum = float4(0, 0, 0, 0);
             float4 blueAccum = float4(0, 0, 0, 0);
             
-            [loop] for (int i = 0; i < samples; i++) {
-                float t = (float)i / (float)(samples - 1);
+            for (int i = 0; i < samples; i++) {
+                float t = float(i) / float(samples - 1);
                 
                 // Graduated scales from 1.0 to max scale
                 float redScale = lerp(1.0, redScaleMax, t);
@@ -118,9 +121,9 @@ float4 mainImage(VertData v_in) : TARGET
                 blueAccum += image.Sample(textureSampler, bluePos);
             }
             
-            redAccum /= (float)samples;
-            greenAccum /= (float)samples;
-            blueAccum /= (float)samples;
+            redAccum /= float(samples);
+            greenAccum /= float(samples);
+            blueAccum /= float(samples);
             
             result.r = redAccum.r;
             result.g = greenAccum.g;
@@ -130,7 +133,7 @@ float4 mainImage(VertData v_in) : TARGET
         
         // Apply blend with original for CA effect
         float4 original = image.Sample(textureSampler, v_in.uv);
-        float caOpacity = (float)Blend / 100.0;
+        float caOpacity = float(Blend) / 100.0;
         result = lerp(original, result, caOpacity);
     }
     // Effects 1-7: Blur-based effects
@@ -143,15 +146,15 @@ float4 mainImage(VertData v_in) : TARGET
     // Scale down for glow to ensure real-time performance (0.5 * Quality + 15)
     int effectiveQuality = Quality;
     if (Effect == 7) {
-        effectiveQuality = (int)(0.5 * (float)Quality) + 15;
+        effectiveQuality = int(0.5 * float(Quality)) + 15;
     }
-    int stepSize = max(1, (int)(100.0 / max(1.0, (float)effectiveQuality/2)));
+    int stepSize = max(1, int(100.0 / max(1.0, float(effectiveQuality)/2)));
     
     // Effect-specific gamma settings
     float blurGamma = 2.2;
     float blendGamma = 2.2;
     int blendingMode = 0;
-    float blendAmount = (float)Blend / 100.0;
+    float blendAmount = float(Blend) / 100.0;
     
     // Configure based on effect
     if (Effect == 1) {
@@ -189,7 +192,7 @@ float4 mainImage(VertData v_in) : TARGET
         blurGamma = 1.3;
         blendGamma = 2.2;
         blendingMode = 3;
-        blendAmount = min((float)Blend * 2.0 / 100.0, 2.0); // Superintensity up to 200%
+        blendAmount = min(float(Blend) * 2.0 / 100.0, 2.0); // Superintensity up to 200%
     }
     
     // Calculate vignette mask for blur modulation (modes 6 & 7)
@@ -209,8 +212,8 @@ float4 mainImage(VertData v_in) : TARGET
         float dist = length(relativePos);
         
         // Apply radius and falloff
-        float vignetteRadius = (float)Vignette_radius / 100.0;
-        float vignetteFalloff = max(0.01, (float)Vignette_falloff / 100.0);
+        float vignetteRadius = float(Vignette_radius) / 100.0;
+        float vignetteFalloff = max(0.01, float(Vignette_falloff) / 100.0);
         
         // Calculate mask: 0 at center, 1 at edges
         vignetteMask = smoothstep(vignetteRadius, vignetteRadius + vignetteFalloff, dist);
@@ -221,10 +224,10 @@ float4 mainImage(VertData v_in) : TARGET
         }
         
         // Modulate radius based on mask
-        float vignetteStrengthNorm = (float)Vignette_strength / 100.0;
+        float vignetteStrengthNorm = float(Vignette_strength) / 100.0;
         float minBlur = 1.0 - vignetteStrengthNorm;
         float strengthMultiplier = lerp(minBlur, 1.0, vignetteMask);
-        effectiveRadius = (int)(float(Radius) * strengthMultiplier);
+        effectiveRadius = int(float(Radius) * strengthMultiplier);
         effectiveRadius = max(1, effectiveRadius); // Never zero
     }
     
@@ -237,15 +240,15 @@ float4 mainImage(VertData v_in) : TARGET
     float4 original = image.Sample(textureSampler, v_in.uv);
     float4 centerSample = original;
     
-    float4 c = (pow(centerSample, blurGamma)) * centerSample.a;
+    float4 c = (pow_s4(centerSample, blurGamma)) * centerSample.a;
     float transparent = original.a;
     int count = 1;
     float samples = centerSample.a;
     
-    float Steps = (float)effectiveRadius;
+    float Steps = float(effectiveRadius);
     
-    [loop] for (int i = -effectiveRadius; i <= effectiveRadius; i += stepSize) {
-    	[loop] for (int k = -effectiveRadius; k <= effectiveRadius; k += stepSize) {
+    for (int i = -effectiveRadius; i <= effectiveRadius; i += stepSize) {
+        for (int k = -effectiveRadius; k <= effectiveRadius; k += stepSize) {
             // Skip center, already sampled
             if (i == 0 && k == 0) continue;
             
@@ -259,11 +262,11 @@ float4 mainImage(VertData v_in) : TARGET
             
             // For Glow effect: boost luma before blur to make it highlight-selective
             if (Effect == 7) {
-                sc.rgb = pow(sc.rgb, 2.0);
+                sc.rgb = pow_s3(sc.rgb, 2.0);
                 float luma = dot(sc.rgb, float3(0.2126, 0.7152, 0.0722));
                 sc.rgb = lerp(sc.rgb, float3(luma, luma, luma), 0.5);
                 sc.rgb = saturate((2.0 * sc.rgb) - 1.0);
-                float radiusRatio = (float)effectiveRadius / 30.0;
+                float radiusRatio = float(effectiveRadius) / 30.0;
                 float areaScale = radiusRatio * radiusRatio;  // Area grows with r²
                 sc.rgb *= (1.0 + areaScale * 0.1);
             }
@@ -273,7 +276,7 @@ float4 mainImage(VertData v_in) : TARGET
 			{
             transparent += sc.a;
 			count++;
-            c += (pow(sc, blurGamma)) * sc.a;
+			c += (pow_s4(sc, blurGamma)) * sc.a;
 			
             samples += sc.a;
 			}
@@ -284,7 +287,7 @@ float4 mainImage(VertData v_in) : TARGET
     if(samples > 0.0)
         c /= samples;
 	
-	c.rgb = pow(c.rgb, 1.0/blurGamma);
+	c.rgb = pow_s3(c.rgb, 1.0/blurGamma);
 	
     c.a = transparent / count; 
 	
@@ -294,7 +297,7 @@ float4 mainImage(VertData v_in) : TARGET
 	if (blendingMode == 1)
 	{
         // Gamma-corrected blend
-		c = pow(lerp(pow(original, blendGamma), pow(c, blendGamma), blendAmount), 1.0/blendGamma);
+		c = pow_s4(lerp(pow_s4(original, blendGamma), pow_s4(c, blendGamma), blendAmount), 1.0/blendGamma);
 	}
 	else if (blendingMode == 2)
 	{
@@ -307,12 +310,12 @@ float4 mainImage(VertData v_in) : TARGET
 		// Screen/Glow blend mode - clamp to prevent over-bright artifacts
 		float4 clampedC = c;
 		clampedC.rgb = saturate(c.rgb); // Clamp to 0-1 range
-		c = lerp(original, pow(1.0-((1.0-pow(clampedC,blendGamma))*(1.0-pow(original, blendGamma))), 1.0/blendGamma), blendAmount);
+		c = lerp(original, pow_s4(1.0-((1.0-pow_s4(clampedC,blendGamma))*(1.0-pow_s4(original, blendGamma))), 1.0/blendGamma), blendAmount);
 	}
 	else
 	{
         // blendingMode == 0: Blur effects - lerp with original based on Blend parameter
-		float blurOpacity = (float)Blend / 100.0;
+		float blurOpacity = float(Blend) / 100.0;
 		c = lerp(original, c, blurOpacity);
 	}
 
@@ -331,8 +334,8 @@ float4 mainImage(VertData v_in) : TARGET
         float dist = length(relativePos);
         
         // Apply radius and falloff
-        float vignetteRadius = (float)Vignette_radius / 100.0;
-        float vignetteFalloff = max(0.01, (float)Vignette_falloff / 100.0);
+        float vignetteRadius = float(Vignette_radius) / 100.0;
+        float vignetteFalloff = max(0.01, float(Vignette_falloff) / 100.0);
         
         // Calculate mask: 0 at center, 1 at edges
         float glowMask = smoothstep(vignetteRadius, vignetteRadius + vignetteFalloff, dist);
@@ -343,7 +346,7 @@ float4 mainImage(VertData v_in) : TARGET
         }
         
         // Blend between original and glow based on mask and strength
-        float vignetteStrengthNorm = (float)Vignette_strength / 100.0;
+        float vignetteStrengthNorm = float(Vignette_strength) / 100.0;
         result.rgb = lerp(original.rgb, result.rgb, glowMask * vignetteStrengthNorm);
     }
     }
@@ -368,15 +371,15 @@ float4 mainImage(VertData v_in) : TARGET
         dist = dist / maxDist;
         
         // Convert radius and falloff to 0-1 range
-        float innerRadius = (float)Vignette_radius / 100.0;
-        float falloffRange = (float)Vignette_falloff / 100.0;
+        float innerRadius = float(Vignette_radius) / 100.0;
+        float falloffRange = float(Vignette_falloff) / 100.0;
         float outerRadius = innerRadius + falloffRange;
         
         // Calculate vignette mask (0 at center, 1 at edges)
         float vignetteMask = smoothstep(innerRadius, outerRadius, dist);
         
         // Apply blend modes
-        float vignetteStrength = (float)Vignette_strength / 100.0;
+        float vignetteStrength = float(Vignette_strength) / 100.0;
         float3 vignetteColor = Vignette_color.rgb;
         float3 vignettedColor;
         
@@ -405,7 +408,7 @@ float4 mainImage(VertData v_in) : TARGET
         else if (Vignette_blend_mode == 5) {
             // Gamma: apply gamma shift to entire image, creates natural falloff
             // Hardcoded at 4.0 for strong but natural darkening
-            vignettedColor = pow(result.rgb, 4.0);
+            vignettedColor = pow_s3(result.rgb, 4.0);
         }
         else if (Vignette_blend_mode == 6) {
             // Modulate Blur (Edge) - handled during blur calculation (or as visibility mask for glow)
