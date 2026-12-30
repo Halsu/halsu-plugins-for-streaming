@@ -35,7 +35,7 @@ uniform bool Enable_Lightwrap <
 
 uniform texture2d Background_Image <
     string label = "Background Image";
-> = "Background.png";
+>;
 
 uniform bool Use_Custom_Wrap_Color <
     string label = "Use Custom Wrap Color";
@@ -176,10 +176,6 @@ uniform int Blend_Mode <
     string option_6_label = "Multiply";
 > = 1;
 
-uniform string notes_blend <
-    string label = "notes";
-> = '0=Add 1=Screen 2=Overlay 3=Lighten 4=Mix 5=Darken 6=Multiply. Controls the compositing method.';
-
 uniform int ApplyTo <
     string label = "Apply To";
     string widget_type = "select";
@@ -192,10 +188,6 @@ uniform int ApplyTo <
     int option_3_value = 3;
     string option_3_label = "Shadows";
 > = 0;
-
-uniform string notes_apply <
-    string label = "notes";
-> = '0=All 1=Highlights 2=Highs/Mids 3=Shadows. Selects the luma range to wrap onto.';
 
 uniform int View <
     string label = "View";
@@ -217,10 +209,6 @@ uniform int View <
     int option_7_value = 7;
     string option_7_label = "Surface Detail";
 > = 0;
-
-uniform string notes_view <
-    string label = "notes";
-> = '0=Final 1=Orig 2=WrapFill 3=Comp 4=Mask 5=DirDebug 6=Preview 7=SurfDetail.';
 
 
 
