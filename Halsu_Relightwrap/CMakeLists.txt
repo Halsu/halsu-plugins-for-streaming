@@ -27,4 +27,4 @@ if(EXTRA_INCLUDES)
     target_include_directories(Halsu_Relightwrap PRIVATE ${EXTRA_INCLUDES})
 endif()
 
-file(COPY Halsu_Relightwrap.effect DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
+file(COPY data/Halsu_Relightwrap.effect DESTINATION ${CMAKE_CURRENT_BINARY_DIR})

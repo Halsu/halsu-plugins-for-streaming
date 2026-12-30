@@ -27,4 +27,4 @@ if(EXTRA_INCLUDES)
     target_include_directories(Halsu_LensEffects PRIVATE ${EXTRA_INCLUDES})
 endif()
 
-file(COPY Halsu_LensEffects.effect DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
+file(COPY data/Halsu_LensEffects.effect DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
