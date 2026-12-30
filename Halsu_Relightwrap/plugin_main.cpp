@@ -21,7 +21,7 @@ struct shader_data {
     
     bool Use_Background_Image;
     bool Enable_Lightwrap;
-    gs_image_file_t Background_Image_image;
+    gs_image_file_ex_t Background_Image_image;
     char *Background_Image_path;
     bool Use_Custom_Wrap_Color;
     uint32_t Custom_Wrap_Color;
@@ -63,9 +63,9 @@ void update(void *data, obs_data_t *settings)
         if (s->Background_Image_path) bfree(s->Background_Image_path);
         s->Background_Image_path = bstrdup(path_Background_Image);
         obs_enter_graphics();
-        gs_image_file_free(&s->Background_Image_image);
-        gs_image_file_init(&s->Background_Image_image, path_Background_Image);
-        gs_image_file_init_texture(&s->Background_Image_image);
+        gs_image_file_ex_free(&s->Background_Image_image);
+        gs_image_file_ex_init(&s->Background_Image_image, path_Background_Image, GS_IMAGE_ALPHA_STRAIGHT);
+        gs_image_file_ex_init_texture(&s->Background_Image_image);
         obs_leave_graphics();
     }
     s->Use_Custom_Wrap_Color = obs_data_get_bool(settings, "Use_Custom_Wrap_Color");
