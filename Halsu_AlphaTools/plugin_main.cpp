@@ -76,7 +76,9 @@ void video_render(void *data, gs_effect_t *effect)
     gs_effect_set_vec2(gs_effect_get_param_by_name(s->effect, "uv_size"), &v_uv_size);
 
     // Bind Uniforms
-        gs_effect_set_int(gs_effect_get_param_by_name(s->effect, "Tool_Mode"), s->Tool_Mode);
+    gs_effect_set_bool(gs_effect_get_param_by_name(s->effect, "Enable_Expansion"), s->Tool_Mode == 0 || s->Tool_Mode == 1);
+    gs_effect_set_bool(gs_effect_get_param_by_name(s->effect, "Enable_Blur"), s->Tool_Mode == 1 || s->Tool_Mode == 2);
+    gs_effect_set_bool(gs_effect_get_param_by_name(s->effect, "Enable_Median"), s->Tool_Mode == 3);
     float Alpha_Expansion_norm = (s->Alpha_Expansion - 0.00000f) / (100.00000f - 0.00000f);
     float Alpha_Expansion_final = Alpha_Expansion_norm * (1000.00000f - -1000.00000f) + -1000.00000f;
     gs_effect_set_float(gs_effect_get_param_by_name(s->effect, "Alpha_Expansion"), Alpha_Expansion_final);
