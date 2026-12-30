@@ -70,15 +70,15 @@ void video_render(void *data, gs_effect_t *effect)
     uint32_t width = obs_source_get_base_width(target);
     uint32_t height = obs_source_get_base_height(target);
     
-    struct vec4 v_uv_size;
+    struct vec2 v_uv_size;
     v_uv_size.x = (float)width;
     v_uv_size.y = (float)height;
-    v_uv_size.z = width ? 1.0f / width : 0.0f;
-    v_uv_size.w = height ? 1.0f / height : 0.0f;
-    gs_effect_set_vec4(gs_effect_get_param_by_name(s->effect, "uv_size"), &v_uv_size);
+    gs_effect_set_vec2(gs_effect_get_param_by_name(s->effect, "uv_size"), &v_uv_size);
 
     // Bind Uniforms
-        gs_effect_set_int(gs_effect_get_param_by_name(s->effect, "Tool_Mode"), s->Tool_Mode);
+    gs_effect_set_bool(gs_effect_get_param_by_name(s->effect, "Enable_Expansion"), s->Tool_Mode == 0 || s->Tool_Mode == 1);
+    gs_effect_set_bool(gs_effect_get_param_by_name(s->effect, "Enable_Blur"), s->Tool_Mode == 1 || s->Tool_Mode == 2);
+    gs_effect_set_bool(gs_effect_get_param_by_name(s->effect, "Enable_Median"), s->Tool_Mode == 3);
     float Alpha_Expansion_norm = (s->Alpha_Expansion - 0.00000f) / (100.00000f - 0.00000f);
     float Alpha_Expansion_final = Alpha_Expansion_norm * (1000.00000f - -1000.00000f) + -1000.00000f;
     gs_effect_set_float(gs_effect_get_param_by_name(s->effect, "Alpha_Expansion"), Alpha_Expansion_final);

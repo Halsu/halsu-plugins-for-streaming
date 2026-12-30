@@ -1,7 +1,7 @@
 
 uniform float4x4 ViewProj;
 uniform texture2d image;
-uniform float4 uv_size;  // x=width, y=height, z=1/width, w=1/height
+uniform float2 uv_size;
 
 sampler_state textureSampler {
     Filter    = Linear;
@@ -27,7 +27,7 @@ VertData VSDefault(VertData v_in) {
 uniform float4 Key_color = {0.0, 0.0, 0.0, 0.0};
 uniform bool Use_alternate_key_method = false;
 uniform bool Use_reference_image = false;
-uniform texture2d Reference_image = "Reference.png";
+uniform texture2d Reference_image;
 uniform float Prekey_despill = -1000.0;
 uniform float Prekey_saturate = -1000.0;
 uniform float Matte_white = 0.0;
@@ -42,7 +42,7 @@ uniform float Shadow_Crop_Right = 1000.0;
 uniform float Shadow_Crop_Top = 0.0;
 uniform float Shadow_Crop_Softness = -1000.0;
 uniform bool Use_shadow_matte = false;
-uniform texture2d Shadow_matte = "Shadow.png";
+uniform texture2d Shadow_matte;
 uniform float Spill_reduction = 0.0;
 uniform float Spill_balance = 0.0;
 uniform float4 Spill_Tint = {0.0, 0.0, 0.0, 1.0};
@@ -51,15 +51,13 @@ uniform float Spill_unpremultiply = -1000.0;
 uniform float Premultiply = 0.0;
 uniform float Soft_Unpremultiply = 0.0; 
 uniform bool Use_garbage_matte = false;
-uniform texture2d Garbage_matte = "Garbage.png";
+uniform texture2d Garbage_matte;
 uniform bool Use_inside_matte = false;
 uniform bool Preserve_inside_color = false;
-uniform texture2d Inside_matte = "Inside.png";
+uniform texture2d Inside_matte;
 uniform bool Show_Alpha = false;
 uniform bool Show_PrekeyFG = false;
 uniform bool Show_ProcessedFG = false;
-
-uniform string notes = 'Halsu Hybrid Keyer v0.27.1 | Prekey despill attempts to remove spill before keying, Prekey saturate increases saturation before keying. Matte white controls the opacity of the foreground, matte black cleans up the background. A screen grab of the empty greenscreen can be used as a reference image for the key, which greatly improves keying result especially with unevenly lit backdrops. A black and white garbage matte image can be used to mask out unwanted regions, and an inside matte image can be used to mask in opaque regions, with the option to also skip foreground processing. Highlights and shadows can be keyed using luma keyer if the chroma keyer does not do good enough a job. Shadows slider adds luma-keyed shadows, and can be further controlled with black and white image mask. The premultiply slider controls the greenscreen / semi transparent area brightness by multiplying the luminosity by alpha.';
 
 
 
@@ -121,10 +119,10 @@ else if (swapMode == 2) // Blue Screen -> Swap B and G
 }
 
 float4 Key_color3 = Key_color2;
-float4 PrekeyFG =  {1.0,1.0,1.0,1.0};
-float4 Garbage_color = {1.0, 1.0, 1.0, 1.0};
-float4 Inside_color = {1.0, 1.0, 1.0, 1.0};
-float4 ShadowMatte_color = {1.0, 1.0, 1.0, 1.0};
+float4 PrekeyFG = float4(1.0,1.0,1.0,1.0);
+float4 Garbage_color = float4(1.0, 1.0, 1.0, 1.0);
+float4 Inside_color = float4(1.0, 1.0, 1.0, 1.0);
+float4 ShadowMatte_color = float4(1.0, 1.0, 1.0, 1.0);
 float Prekey_despill2 = (1000 + Prekey_despill) * 0.00005;
 float Prekey_saturate2 = (1000 + Prekey_saturate) * 0.0003;
 float Matte_white2 = (1000 + Matte_white) * 0.001;
@@ -140,9 +138,9 @@ float Spill_balance2 = (1000 + Spill_balance) * 0.0005;
 float Spill_unpremultiply2 = (1000 + Spill_unpremultiply) * 0.001;
 float Spill_unpremultiply3 = 0.0;
 float Premultiply2 = (1000 + Premultiply) * 0.001;
-float4 color = {1.0,1.0,1.0,1.0};
-float4 white = {1.0,1.0,1.0,1.0};
-float4 black = {0.0,0.0,0.0,1.0};
+float4 color = float4(1.0,1.0,1.0,1.0);
+float4 white = float4(1.0,1.0,1.0,1.0);
+float4 black = float4(0.0,0.0,0.0,1.0);
 float dx = 1.0 / uv_size.x;
 float dy = 1.0 / uv_size.y;
 
