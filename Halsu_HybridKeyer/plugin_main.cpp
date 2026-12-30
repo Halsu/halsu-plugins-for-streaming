@@ -1,3 +1,4 @@
+#include <graphics/image-file.h>
 extern "C" {
 #include <obs-module.h>
 #include <graphics/graphics.h>
@@ -22,7 +23,7 @@ struct shader_data {
     uint32_t Key_color;
     bool Use_alternate_key_method;
     bool Use_reference_image;
-    gs_image_file_t Reference_image_image;
+    gs_image_file_ex_t Reference_image_image;
     char *Reference_image_path;
     float Prekey_despill;
     float Prekey_saturate;
@@ -38,7 +39,7 @@ struct shader_data {
     float Shadow_Crop_Top;
     float Shadow_Crop_Softness;
     bool Use_shadow_matte;
-    gs_image_file_t Shadow_matte_image;
+    gs_image_file_ex_t Shadow_matte_image;
     char *Shadow_matte_path;
     float Spill_reduction;
     float Spill_balance;
@@ -48,11 +49,11 @@ struct shader_data {
     float Premultiply;
     float Soft_Unpremultiply;
     bool Use_garbage_matte;
-    gs_image_file_t Garbage_matte_image;
+    gs_image_file_ex_t Garbage_matte_image;
     char *Garbage_matte_path;
     bool Use_inside_matte;
     bool Preserve_inside_color;
-    gs_image_file_t Inside_matte_image;
+    gs_image_file_ex_t Inside_matte_image;
     char *Inside_matte_path;
     bool Show_Alpha;
     bool Show_PrekeyFG;
@@ -79,9 +80,9 @@ void update(void *data, obs_data_t *settings)
         if (s->Reference_image_path) bfree(s->Reference_image_path);
         s->Reference_image_path = bstrdup(path_Reference_image);
         obs_enter_graphics();
-        gs_image_file_free(&s->Reference_image_image);
-        gs_image_file_init(&s->Reference_image_image, path_Reference_image);
-        gs_image_file_init_texture(&s->Reference_image_image);
+        gs_image_file_ex_free(&s->Reference_image_image);
+        gs_image_file_ex_init(&s->Reference_image_image, path_Reference_image, GS_IMAGE_ALPHA_STRAIGHT);
+        gs_image_file_ex_init_texture(&s->Reference_image_image);
         obs_leave_graphics();
     }
     s->Prekey_despill = (float)obs_data_get_double(settings, "Prekey_despill");
@@ -103,9 +104,9 @@ void update(void *data, obs_data_t *settings)
         if (s->Shadow_matte_path) bfree(s->Shadow_matte_path);
         s->Shadow_matte_path = bstrdup(path_Shadow_matte);
         obs_enter_graphics();
-        gs_image_file_free(&s->Shadow_matte_image);
-        gs_image_file_init(&s->Shadow_matte_image, path_Shadow_matte);
-        gs_image_file_init_texture(&s->Shadow_matte_image);
+        gs_image_file_ex_free(&s->Shadow_matte_image);
+        gs_image_file_ex_init(&s->Shadow_matte_image, path_Shadow_matte, GS_IMAGE_ALPHA_STRAIGHT);
+        gs_image_file_ex_init_texture(&s->Shadow_matte_image);
         obs_leave_graphics();
     }
     s->Spill_reduction = (float)obs_data_get_double(settings, "Spill_reduction");
@@ -121,9 +122,9 @@ void update(void *data, obs_data_t *settings)
         if (s->Garbage_matte_path) bfree(s->Garbage_matte_path);
         s->Garbage_matte_path = bstrdup(path_Garbage_matte);
         obs_enter_graphics();
-        gs_image_file_free(&s->Garbage_matte_image);
-        gs_image_file_init(&s->Garbage_matte_image, path_Garbage_matte);
-        gs_image_file_init_texture(&s->Garbage_matte_image);
+        gs_image_file_ex_free(&s->Garbage_matte_image);
+        gs_image_file_ex_init(&s->Garbage_matte_image, path_Garbage_matte, GS_IMAGE_ALPHA_STRAIGHT);
+        gs_image_file_ex_init_texture(&s->Garbage_matte_image);
         obs_leave_graphics();
     }
     s->Use_inside_matte = obs_data_get_bool(settings, "Use_inside_matte");
@@ -133,9 +134,9 @@ void update(void *data, obs_data_t *settings)
         if (s->Inside_matte_path) bfree(s->Inside_matte_path);
         s->Inside_matte_path = bstrdup(path_Inside_matte);
         obs_enter_graphics();
-        gs_image_file_free(&s->Inside_matte_image);
-        gs_image_file_init(&s->Inside_matte_image, path_Inside_matte);
-        gs_image_file_init_texture(&s->Inside_matte_image);
+        gs_image_file_ex_free(&s->Inside_matte_image);
+        gs_image_file_ex_init(&s->Inside_matte_image, path_Inside_matte, GS_IMAGE_ALPHA_STRAIGHT);
+        gs_image_file_ex_init_texture(&s->Inside_matte_image);
         obs_leave_graphics();
     }
     s->Show_Alpha = obs_data_get_bool(settings, "Show_Alpha");
