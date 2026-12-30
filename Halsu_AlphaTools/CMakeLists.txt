@@ -27,4 +27,4 @@ if(EXTRA_INCLUDES)
     target_include_directories(Halsu_AlphaTools PRIVATE ${EXTRA_INCLUDES})
 endif()
 
-file(COPY Halsu_AlphaTools.effect DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
+file(COPY data/Halsu_AlphaTools.effect DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
